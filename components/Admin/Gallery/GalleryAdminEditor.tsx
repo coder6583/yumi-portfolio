@@ -5,7 +5,7 @@ import {
   StylesProvider,
   useDisclosure,
 } from "@chakra-ui/react";
-import { Photo } from "@/types/types";
+import { Photo, PhotoSection } from "@/types/types";
 import { AddIcon } from "@chakra-ui/icons";
 import AddPhotoModal from "./AddPhotoModal";
 import styles from "./GalleryAdminEditor.module.css";
@@ -15,9 +15,11 @@ import EditPhotoModal from "./EditPhotoModal";
 export default function GalleryAdminEditor({
   photos,
   setPhotos,
+  section = "gallery",
 }: {
   photos: Photo[];
   setPhotos: Dispatch<SetStateAction<Photo[] | undefined>>;
+  section?: PhotoSection;
 }) {
   const [selectedPhoto, setSelectedPhoto] = useState<Photo | null>(null);
 
@@ -65,12 +67,18 @@ export default function GalleryAdminEditor({
         </Box>
       </SimpleGrid>
 
-      <AddPhotoModal isOpen={isOpen} onClose={onClose} setPhotos={setPhotos} />
+      <AddPhotoModal
+        isOpen={isOpen}
+        onClose={onClose}
+        setPhotos={setPhotos}
+        section={section}
+      />
       <EditPhotoModal
         isOpen={isEditOpen}
         onClose={onEditClose}
         photo={selectedPhoto ?? ({ id: "??", url: "??", title: "??" } as Photo)}
         setPhotos={setPhotos}
+        section={section}
       />
     </div>
   );

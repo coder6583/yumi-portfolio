@@ -4,3 +4,5 @@ export interface Photo {
   url: string;
   thumbnail: boolean;
 }
+
+export type PhotoSection = "gallery" | "sax";

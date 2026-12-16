@@ -1,6 +1,6 @@
 import { getGallery } from "@/functions/firestore/getGallery";
 import { uploadGalleryPhoto } from "@/functions/firestore/uploadGalleryPhoto";
-import { Photo } from "@/types/types";
+import { Photo, PhotoSection } from "@/types/types";
 import {
   Button,
   Checkbox,
@@ -24,10 +24,12 @@ export default function AddPhotoModal({
   isOpen,
   onClose,
   setPhotos,
+  section,
 }: {
   isOpen: boolean;
   onClose: () => void;
   setPhotos: Dispatch<SetStateAction<Photo[] | undefined>>;
+  section: PhotoSection;
 }) {
   const [photoId, setPhotoId] = useState("");
   const [photoName, setPhotoName] = useState("");
@@ -70,9 +72,9 @@ export default function AddPhotoModal({
         title: photoName,
         url: url,
         thumbnail: isThumbnail,
-      });
+      }, section);
 
-      const photos = await getGallery();
+      const photos = await getGallery(section);
       setPhotos(photos);
       setPhotoId("");
       setPhotoName("");

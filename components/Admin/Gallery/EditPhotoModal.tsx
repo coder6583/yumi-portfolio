@@ -1,7 +1,7 @@
 import { deleteGalleryPhoto } from "@/functions/firestore/deleteGalleryPhoto";
 import { getGallery } from "@/functions/firestore/getGallery";
 import updateGalleryPhoto from "@/functions/firestore/updateGalleryPhoto";
-import { Photo } from "@/types/types";
+import { Photo, PhotoSection } from "@/types/types";
 import {
   Button,
   Checkbox,
@@ -24,11 +24,13 @@ export default function EditPhotoModal({
   onClose,
   setPhotos,
   photo,
+  section,
 }: {
   isOpen: boolean;
   onClose: () => void;
   setPhotos: Dispatch<SetStateAction<Photo[] | undefined>>;
   photo: Photo;
+  section: PhotoSection;
 }) {
   const [photoName, setPhotoName] = useState("");
   const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -49,9 +51,9 @@ export default function EditPhotoModal({
         title: photoName,
         url: photo.url,
         thumbnail: isThumbnail,
-      });
+      }, section);
 
-      const photos = await getGallery();
+      const photos = await getGallery(section);
       setPhotos(photos);
 
       setIsLoading(false);
@@ -67,21 +69,23 @@ export default function EditPhotoModal({
   const handleDelete = async () => {
     try {
       setIsDeleteLoading(true);
-      await deleteGalleryPhoto(photo.id);
+      await deleteGalleryPhoto(photo.id, section);
 
-      const res = await fetch("/api/delete_image", {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-        },
-        body: JSON.stringify({ url: photo.url }),
-      });
+      if (photo.url) {
+        const res = await fetch("/api/delete_image", {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+          },
+          body: JSON.stringify({ url: photo.url }),
+        });
 
-      if (!res.ok) {
-        throw new Error("削除失敗");
+        if (!res.ok) {
+          throw new Error("削除失敗");
+        }
       }
 
-      const photos = await getGallery();
+      const photos = await getGallery(section);
       setPhotos(photos);
 
       setIsDeleteLoading(false);

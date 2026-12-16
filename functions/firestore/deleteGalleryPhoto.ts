@@ -1,13 +1,13 @@
 import { deleteDoc, doc } from "firebase/firestore";
 import { db } from "./firestore";
+import { PhotoSection } from "@/types/types";
 
-export async function deleteGalleryPhoto(photoId: string) {
+export async function deleteGalleryPhoto(
+  photoId: string,
+  section: PhotoSection = "gallery"
+) {
   try {
-    console.log(photoId);
-    const res = await deleteDoc(
-      doc(db, "gallery", "photos", "photos", photoId)
-    );
-    console.log(res);
+    await deleteDoc(doc(db, section, "photos", "photos", photoId));
   } catch (e) {
     console.error(e);
   }

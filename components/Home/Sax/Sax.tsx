@@ -1,32 +1,25 @@
-import { Image } from "@chakra-ui/react";
 import SectionHeader from "../../Common/SectionHeader";
 import styles from "./Sax.module.css";
 import Link from "next/link";
 import { ChevronRightIcon } from "@chakra-ui/icons";
+import { useEffect, useState } from "react";
+import { getGallery } from "@/functions/firestore/getGallery";
+import { Photo } from "@/types/types";
+import ArtCarousel from "../Art/ArtCarousel";
 
 export default function Sax(): JSX.Element {
+  const [photos, setPhotos] = useState<Photo[]>([]);
+
+  useEffect(() => {
+    getGallery("sax").then((data: Photo[]) => {
+      setPhotos(data.filter((val) => val.thumbnail));
+    });
+  }, []);
+
   return (
     <div className={styles.parent}>
-      <SectionHeader header="JAZZ" subheader="ジャズ" />
-      <div className={styles.gallery}>
-        <div className={styles.column}>
-          <div className={styles.image_tall}>
-            <Image
-              src="/images/yumi_sax_standing.png"
-              alt="sax_standing"
-              height={"100%"}
-            />
-          </div>
-        </div>
-        <div className={styles.column}>
-          <div className={styles.image}>
-            <Image src="/images/yumi_flute.jpg" alt="yumi_flute" />
-          </div>
-          <div className={styles.image}>
-            <Image src="/images/yumi_sax.jpg" alt="yumi_sax" />
-          </div>
-        </div>
-      </div>
+      <SectionHeader header="SAX" subheader="サックス" />
+      <ArtCarousel photos={photos} />
       <Link href="/sax" className={styles.link}>
         <div className={styles.words}>SAXを見る</div>
         <div className={styles.icon}>
