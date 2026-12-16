@@ -1,0 +1,100 @@
+.parent {
+  max-width: 800px;
+  margin: 50px auto;
+  padding: 0 24px;
+}
+
+.thumbnail {
+  width: 100%;
+  max-height: 400px;
+  overflow: hidden;
+  border-radius: 4px;
+  margin-bottom: 24px;
+}
+
+.thumbnail img {
+  width: 100%;
+  object-fit: cover;
+}
+
+.meta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.date {
+  color: #888;
+  font-size: 14px;
+}
+
+.title {
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.divider {
+  border-bottom: 1px solid #ccc8;
+  margin-bottom: 24px;
+}
+
+.content {
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+.mdH1 { font-size: 24px; font-weight: 500; margin: 20px 0 10px; }
+.mdH2 { font-size: 20px; font-weight: 500; margin: 18px 0 8px; }
+.mdH3 { font-size: 17px; font-weight: 500; margin: 14px 0 6px; }
+.mdP  { margin: 0 0 12px; }
+.mdUl { padding-left: 24px; margin: 0 0 12px; }
+.mdOl { padding-left: 24px; margin: 0 0 12px; }
+.mdLi { margin-bottom: 4px; }
+
+.mdBlockquote {
+  border-left: 4px solid var(--theme-color);
+  margin: 12px 0;
+  padding: 4px 16px;
+  color: #555;
+  background: #f9f9f9;
+  border-radius: 0 4px 4px 0;
+}
+
+.mdPre {
+  background: #f4f4f4;
+  border-radius: 4px;
+  padding: 12px 16px;
+  overflow-x: auto;
+  margin: 12px 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.mdCode {
+  background: #f0f0f0;
+  border-radius: 3px;
+  padding: 1px 5px;
+  font-size: 14px;
+  font-family: "Courier New", monospace;
+}
+
+.mdA {
+  color: var(--theme-color);
+  text-decoration: underline;
+}
+
+.mdImg {
+  max-width: 100%;
+  border-radius: 4px;
+  margin: 8px 0;
+}
+
+.mdHr {
+  border: none;
+  border-bottom: 1px solid #ccc8;
+  margin: 20px 0;
+}
+
+.mdStrong { font-weight: 600; }
