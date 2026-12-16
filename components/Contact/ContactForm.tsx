@@ -1,101 +1,125 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import styles from "./ContactForm.module.css";
 import InputRow from "./InputRow";
-import { Input, Select } from "@chakra-ui/react";
+import { Input } from "@chakra-ui/react";
 import ContactButton from "./ContactButton";
+import OptionSelect from "./OptionSelect";
 import SaxLessonForm from "./SaxLessonForm";
 import ChooseHelpForm from "./ChooseHelpForm";
 import ArtLessonForm from "./ArtLessonForm";
 import ArtRequestForm from "./ArtRequestForm";
 import SaxRequestForm from "./SaxRequestForm";
-
+import { CategoryFormProps, SELECT_REQUIRED, errorMessage } from "./formTypes";
 import {
-  FieldValues,
-  SubmitErrorHandler,
-  SubmitHandler,
-  useForm,
-  UseFormRegister,
-} from "react-hook-form";
+  AGES,
+  CATEGORIES,
+  EMAIL_PATTERN,
+  GENDERS,
+  LIMITS,
+} from "@/functions/contact/contactFields";
+import { FieldValues, SubmitHandler, useForm } from "react-hook-form";
 
-import emailjs from "@emailjs/browser";
-
-function CategoryForm(
-  category: string,
-  register: UseFormRegister<FieldValues>
-): JSX.Element {
-  if (category === "sax-lesson") {
-    return <SaxLessonForm register={register} />;
-  }
-  if (category === "choose-help") {
-    return <ChooseHelpForm register={register} />;
-  }
-  if (category === "art-lesson") {
-    return <ArtLessonForm register={register} />;
-  }
-  if (category === "art-request") {
-    return <ArtRequestForm register={register} />;
-  }
-  if (category === "sax-request") {
-    return <SaxRequestForm register={register} />;
-  }
-  return <div className={styles.noneText}>カテゴリーを選択してください。</div>;
-}
+const CATEGORY_FORMS: Record<string, (props: CategoryFormProps) => JSX.Element> =
+  {
+    "sax-lesson": SaxLessonForm,
+    "choose-help": ChooseHelpForm,
+    "art-lesson": ArtLessonForm,
+    "art-request": ArtRequestForm,
+    "sax-request": SaxRequestForm,
+  };
 
 export default function ContactForm(): JSX.Element {
   const {
     handleSubmit,
     register,
+    watch,
     formState: { errors, isSubmitting },
-  } = useForm();
+  } = useForm({
+    // Drop answers from a category the visitor switched away from
+    shouldUnregister: true,
+  });
 
-  const [formState, setFormState] = useState<string>("");
+  // When the form was opened; the server treats very fast sends as bots
+  const openedAt = useRef(Date.now());
+  const [sent, setSent] = useState<{ autoReply: boolean } | null>(null);
+  const [sendError, setSendError] = useState<string | null>(null);
+
+  const category = watch("category") as string | undefined;
+  const CategoryForm = category ? CATEGORY_FORMS[category] : undefined;
 
   const onSubmit: SubmitHandler<FieldValues> = async (values) => {
-    console.log(values);
-    const publicKey = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
-    const serviceID = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
-    const templateID = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID;
-
-    console.log(publicKey, serviceID, templateID);
-
-    if (!publicKey || !serviceID || !templateID) {
-      return;
-    }
-
-    emailjs.init({ publicKey: publicKey });
-    await emailjs
-      .send(serviceID, templateID, {
-        to_name: values.name,
-        from_name: "成田由美",
-        to_email: values.email,
-      })
-      .then(
-        () => {
-          console.log(`Email sent to ${values.email}`);
-        },
-        (error) => {
-          console.log(`Failed email to ${values.email}`);
-          console.error(error);
-        }
+    setSendError(null);
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          ...values,
+          elapsedMs: Date.now() - openedAt.current,
+        }),
+      });
+      if (res.status === 429) {
+        setSendError(
+          "短時間に何度も送信されています。しばらく時間をおいてからお試しください。"
+        );
+        return;
+      }
+      if (!res.ok) throw new Error(`status ${res.status}`);
+      const data = await res.json();
+      setSent({ autoReply: !!data.autoReply });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (e) {
+      console.error(e);
+      setSendError(
+        "送信できませんでした。お手数ですが、時間をおいてもう一度お試しください。"
       );
+    }
   };
 
-  const onSubmitError: SubmitErrorHandler<FieldValues> = (errors) => {
-    console.log(errors);
-  };
+  if (sent) {
+    return (
+      <div className={styles.parent}>
+        <div className={styles.thanks}>
+          <div className={styles.thanksTitle}>送信しました</div>
+          <p>
+            お問い合わせいただき、ありがとうございます。
+            <br />
+            内容を確認のうえ、2〜3日以内にご連絡いたします。
+          </p>
+          {sent.autoReply && (
+            <p className={styles.thanksNote}>
+              ご入力いただいたメールアドレスに確認メールをお送りしました。
+              届いていない場合は、迷惑メールフォルダもご確認ください。
+            </p>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={styles.parent}>
-      <form onSubmit={handleSubmit(onSubmit, onSubmitError)}>
+      <form onSubmit={handleSubmit(onSubmit)} noValidate>
         <InputRow
           htmlFor="name"
           label="お名前"
           required
+          error={errorMessage(errors, "name")}
           customInput={
             <Input
-              id="email"
+              id="name"
               width={"100%"}
-              {...register("name", { required: "お名前を入力してください。" })}
+              autoComplete="name"
+              isInvalid={!!errors.name}
+              {...register("name", {
+                required: "お名前を入力してください。",
+                validate: (v: string) =>
+                  v.trim() !== "" || "お名前を入力してください。",
+                maxLength: {
+                  value: LIMITS.name,
+                  message: `${LIMITS.name}文字以内で入力してください。`,
+                },
+              })}
             />
           }
         />
@@ -103,15 +127,23 @@ export default function ContactForm(): JSX.Element {
           htmlFor="email"
           label="Eメール"
           required
+          error={errorMessage(errors, "email")}
           customInput={
             <Input
               id="email"
+              type="email"
               width={"100%"}
+              autoComplete="email"
+              isInvalid={!!errors.email}
               {...register("email", {
-                required: true,
+                required: "Eメールを入力してください。",
+                setValueAs: (v: string) => v.trim(),
                 pattern: {
-                  value:
-                    /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/,
+                  value: EMAIL_PATTERN,
+                  message: "有効なEメールアドレスを入力してください。",
+                },
+                maxLength: {
+                  value: LIMITS.email,
                   message: "有効なEメールアドレスを入力してください。",
                 },
               })}
@@ -122,54 +154,53 @@ export default function ContactForm(): JSX.Element {
           htmlFor="gender"
           label="性別"
           customInput={
-            <Select id="gender" {...register("gender")}>
-              <option value="none">ーー</option>
-              <option value="male">男性</option>
-              <option value="female">女性</option>
-              <option value="other">その他</option>
-            </Select>
+            <OptionSelect id="gender" options={GENDERS} {...register("gender")} />
           }
         />
         <InputRow
           htmlFor="age"
           label="年齢区分"
           customInput={
-            <Select id="age" {...register("age")}>
-              <option value="none">ーー</option>
-              <option value="below10">10代未満</option>
-              <option value="10">10代</option>
-              <option value="20">20代</option>
-              <option value="30">30代</option>
-              <option value="40">40代</option>
-              <option value="above50">50代以上</option>
-            </Select>
+            <OptionSelect id="age" options={AGES} {...register("age")} />
           }
         />
         <InputRow
           htmlFor="category"
           label="カテゴリー"
           required
+          error={errorMessage(errors, "category")}
           customInput={
-            <Select
+            <OptionSelect
               id="category"
-              {...register("category", {
-                required: true,
-                onChange: (event) => {
-                  setFormState(event.currentTarget.value);
-                },
-              })}
-            >
-              <option value="none">ーー</option>
-              <option value="sax-lesson">サックスレッスン</option>
-              <option value="choose-help">楽器選定</option>
-              <option value="art-lesson">絵画レッスン</option>
-              <option value="art-request">絵画製作依頼</option>
-              <option value="sax-request">演奏依頼</option>
-            </Select>
+              options={CATEGORIES}
+              isInvalid={!!errors.category}
+              {...register("category", { required: SELECT_REQUIRED })}
+            />
           }
         />
-        {CategoryForm(formState, register)}
-        <ContactButton />
+        {CategoryForm ? (
+          <CategoryForm register={register} errors={errors} />
+        ) : (
+          <div className={styles.noneText}>カテゴリーを選択してください。</div>
+        )}
+
+        {/* Hidden from people; bots tend to fill it in */}
+        <div className={styles.honeypot} aria-hidden="true">
+          <label htmlFor="website">Website</label>
+          <input
+            id="website"
+            tabIndex={-1}
+            autoComplete="off"
+            {...register("website")}
+          />
+        </div>
+
+        {sendError && (
+          <div className={styles.sendError} role="alert">
+            {sendError}
+          </div>
+        )}
+        <ContactButton isSubmitting={isSubmitting} />
       </form>
     </div>
   );

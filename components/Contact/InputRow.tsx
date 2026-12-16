@@ -1,4 +1,3 @@
-import { Dispatch, SetStateAction } from "react";
 import styles from "./InputRow.module.css";
 import InputField from "./InputField";
 
@@ -7,11 +6,13 @@ export default function InputRow({
   htmlFor,
   required,
   customInput,
+  error,
 }: {
   label: string;
   htmlFor: string;
   required?: boolean;
   customInput?: JSX.Element;
+  error?: string;
 }): JSX.Element {
   return (
     <div className={styles.parent}>
@@ -24,6 +25,11 @@ export default function InputRow({
       <div className={styles.input}>
         {customInput || <InputField id={htmlFor} />}
       </div>
+      {error && (
+        <div className={styles.error} role="alert">
+          {error}
+        </div>
+      )}
     </div>
   );
 }

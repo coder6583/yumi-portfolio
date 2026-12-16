@@ -42,3 +42,9 @@
 .input {
   width: 100%;
 }
+
+.error {
+  margin-top: 6px;
+  font-size: 13px;
+  color: #d33;
+}
