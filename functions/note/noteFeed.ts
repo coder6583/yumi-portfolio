@@ -70,7 +70,12 @@ export function parseNoteFeed(xml: string): NotePost[] {
 export async function fetchNotePosts(
   username = NOTE_USERNAME,
 ): Promise<NotePost[]> {
-  const res = await fetch(`https://note.com/${username}/rss`, {
+  // note's CDN can keep serving an old copy of the feed for half an hour
+  // or more (separately for compressed and uncompressed requests). A
+  // query string that changes every 5 minutes makes it fetch a fresh one,
+  // without asking note for a brand-new copy on every single request.
+  const window = Math.floor(Date.now() / (5 * 60 * 1000));
+  const res = await fetch(`https://note.com/${username}/rss?_=${window}`, {
     headers: { "user-agent": "Mozilla/5.0 (compatible; yumi-studios.com)" },
   });
   if (!res.ok) throw new Error(`note RSS returned ${res.status}`);
