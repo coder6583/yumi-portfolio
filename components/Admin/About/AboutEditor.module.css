@@ -1,0 +1,168 @@
+.parent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 98px 16px 64px; /* 50px fixed header + 48px */
+}
+
+.heading {
+  font-size: 28px;
+  letter-spacing: 2px;
+  margin-bottom: 4px;
+}
+
+.lead {
+  color: #666;
+  margin-bottom: 32px;
+}
+
+.card {
+  width: 100%;
+  max-width: 820px;
+  display: flex;
+  gap: 32px;
+  padding: 24px;
+  border: 1px solid #ccc8;
+  border-radius: 6px;
+  background: var(--white);
+}
+
+.photoColumn {
+  flex-shrink: 0;
+  width: 200px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.photo {
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.textColumn {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.input,
+.textarea {
+  padding: 8px 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 15px;
+  outline: none;
+  font-weight: 300;
+}
+
+.textarea {
+  resize: vertical;
+  line-height: 1.7;
+}
+
+.input:focus,
+.textarea:focus {
+  border-color: var(--theme-color);
+}
+
+.hint {
+  font-size: 12px;
+  color: #999;
+  text-align: center;
+}
+
+.textColumn .hint {
+  text-align: left;
+  margin-top: -8px;
+}
+
+.footer {
+  width: 100%;
+  max-width: 820px;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.unsaved {
+  font-size: 13px;
+  color: #c47f00;
+  margin-right: auto;
+}
+
+.message {
+  font-size: 13px;
+  color: var(--darker-theme-color);
+  margin-right: auto;
+}
+
+.primaryButton,
+.secondaryButton {
+  padding: 6px 16px;
+  border-radius: 4px;
+  font-size: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.primaryButton {
+  background: var(--theme-color);
+  color: #fff;
+  border: none;
+}
+
+.primaryButton:not(:disabled):hover {
+  background: var(--darker-theme-color);
+}
+
+.secondaryButton {
+  background: #fff;
+  color: #333;
+  border: 1px solid #ccc;
+}
+
+.secondaryButton:not(:disabled):hover {
+  border-color: var(--theme-color);
+}
+
+.primaryButton:disabled,
+.secondaryButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.textButton {
+  background: none;
+  border: none;
+  font-size: 12px;
+  color: #888;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .card {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .textColumn {
+    width: 100%;
+  }
+}

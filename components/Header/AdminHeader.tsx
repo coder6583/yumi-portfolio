@@ -37,6 +37,11 @@ export default function AdminHeader({
               selectedMenu={selectedMenu}
             />
             <AdminHeaderButton
+              id="about"
+              name="自己紹介"
+              selectedMenu={selectedMenu}
+            />
+            <AdminHeaderButton
               id="site"
               name="サイト設定"
               selectedMenu={selectedMenu}

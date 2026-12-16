@@ -18,6 +18,12 @@ const SECTIONS = [
     description: "ブログ記事を書いて、下書き保存・公開します。",
   },
   {
+    href: "/admin/about",
+    title: "自己紹介",
+    description:
+      "ホームページの自己紹介（写真・名前・プロフィール文）を編集します。",
+  },
+  {
     href: "/admin/site",
     title: "サイト設定",
     description: "トップページの画像とブラウザのタブのアイコンを変更します。",

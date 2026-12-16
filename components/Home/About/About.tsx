@@ -2,22 +2,41 @@ import { Icon, Image } from "@chakra-ui/react";
 import SectionHeader from "../../Common/SectionHeader";
 import styles from "./About.module.css";
 import Link from "next/link";
+import { useEffect, useState } from "react";
+import {
+  AboutData,
+  DEFAULT_ABOUT,
+  getAbout,
+} from "@/functions/firestore/about";
 
 export default function About(): JSX.Element {
+  const [about, setAbout] = useState<AboutData | null>(null);
+
+  useEffect(() => {
+    getAbout()
+      .then(setAbout)
+      .catch(() => setAbout(DEFAULT_ABOUT));
+  }, []);
+
   return (
     <div className={styles.parent}>
       <SectionHeader header="ABOUT" subheader="自己紹介" />
       <div className={styles.photo}>
-        <Image src="/images/yumi_circle.png" alt="yumi circle" />
+        {about && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={about.photo}
+            alt={about.name}
+            className={styles.photoImage}
+          />
+        )}
       </div>
-      <div className={styles.name}>成田由美</div>
-      <div className={styles.description}>
-        成田由美は、2012年に米国ニューヨーク州立ニューヨーク植物園のボタニカルアートコースにて、サイエンスドローイングである、植物画＝ボタニカルアートを描き始めた。
-        <br />
-        <br />
-        2015年7月に家族と共に日本に帰国した為、NYBGは休学していたが、コロナ禍のシャットダウンの為オンクラスとなった同コースに2020年12月より再度受講開始。
-        2023年6月2日に同コースを終了。と同時に鉛筆画、色鉛筆画、インク画、ボタニカルジャーナル(optional)、水彩画を網羅するプログラムを持つボタニカルアートコースのサーティフィケイトを取得した。
-      </div>
+      {about && (
+        <>
+          <div className={styles.name}>{about.name}</div>
+          <div className={styles.description}>{about.bio}</div>
+        </>
+      )}
       <div className={styles.instagram}>
         <div className={styles.words}>BOTANICAL ART:</div>
         <Link href="https://www.instagram.com/yumi.botanical/?hl=en">
