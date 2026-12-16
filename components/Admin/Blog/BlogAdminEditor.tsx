@@ -3,7 +3,12 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import styles from "./BlogAdminEditor.module.css";
 import { saveBlog } from "@/functions/firestore/saveBlog";
-import { BlogData, getBlogs } from "@/functions/firestore/getBlogs";
+import {
+  BlogData,
+  getBlogs,
+  isPublished,
+} from "@/functions/firestore/getBlogs";
+import { deleteBlog } from "@/functions/firestore/deleteBlog";
 import { uploadImage } from "@/functions/uploadImage";
 import { Image } from "@chakra-ui/react";
 
@@ -17,8 +22,10 @@ export default function BlogAdminEditor(): JSX.Element {
   const [published, setPublished] = useState(false);
   const [date, setDate] = useState<number | null>(null);
 
-  const [drafts, setDrafts] = useState<BlogData[]>([]);
-  const [saving, setSaving] = useState<"draft" | "publish" | null>(null);
+  const [posts, setPosts] = useState<BlogData[]>([]);
+  const [saving, setSaving] = useState<"draft" | "publish" | "delete" | null>(
+    null,
+  );
   const [message, setMessage] = useState<string | null>(null);
   const [uploadingThumbnail, setUploadingThumbnail] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
@@ -164,38 +171,46 @@ export default function BlogAdminEditor(): JSX.Element {
     }
   }
 
-  // ── drafts / saving ─────────────────────────────────────────────
+  // ── posts / saving ──────────────────────────────────────────────
 
-  async function refreshDrafts() {
+  async function refreshPosts() {
     const blogs = await getBlogs({ includeDrafts: true });
-    setDrafts(
-      blogs
-        .filter((b) => b.published === false)
-        .sort((a, b) => b.date - a.date),
-    );
+    setPosts(blogs.sort((a, b) => (b.date || 0) - (a.date || 0)));
   }
 
   useEffect(() => {
-    refreshDrafts();
+    refreshPosts();
   }, []);
+
+  const drafts = posts.filter((p) => !isPublished(p));
+  const publishedPosts = posts.filter(isPublished);
 
   const hasUnsavedText = () =>
     title.trim() !== "" || content.trim() !== "" || thumbnail !== "";
 
-  function openDraft(id: string) {
-    const draft = drafts.find((d) => d.id === id);
-    if (!draft) return;
+  function resetEditor() {
+    setTitle("");
+    setThumbnail("");
+    setContent("");
+    setBlogId(null);
+    setPublished(false);
+    setDate(null);
+  }
+
+  function openPost(id: string) {
+    const post = posts.find((p) => p.id === id);
+    if (!post || post.id === blogId) return;
     if (
       hasUnsavedText() &&
       !window.confirm("今の内容は保存されていない場合消えます。開きますか？")
     )
       return;
-    setTitle(draft.title);
-    setThumbnail(draft.thumbnail);
-    setContent(draft.content);
-    setBlogId(draft.id);
-    setPublished(false);
-    setDate(draft.date);
+    setTitle(post.title);
+    setThumbnail(post.thumbnail ?? "");
+    setContent(post.content);
+    setBlogId(post.id);
+    setPublished(isPublished(post));
+    setDate(post.date || null);
     setMessage(null);
   }
 
@@ -207,13 +222,32 @@ export default function BlogAdminEditor(): JSX.Element {
       )
     )
       return;
-    setTitle("");
-    setThumbnail("");
-    setContent("");
-    setBlogId(null);
-    setPublished(false);
-    setDate(null);
+    resetEditor();
     setMessage(null);
+  }
+
+  async function handleDelete() {
+    const post = posts.find((p) => p.id === blogId);
+    if (!post) return;
+    const name = post.title || "（無題）";
+    const warning = isPublished(post)
+      ? `「${name}」はサイトに公開中です。削除するとサイトからも消えます。\n本当に削除しますか？（元に戻せません）`
+      : `下書き「${name}」を削除しますか？（元に戻せません）`;
+    if (!window.confirm(warning)) return;
+
+    setSaving("delete");
+    setMessage(null);
+    try {
+      await deleteBlog(post);
+      resetEditor();
+      setMessage(`「${name}」を削除しました`);
+      await refreshPosts();
+    } catch (err) {
+      console.error(err);
+      alert("削除に失敗しました");
+    } finally {
+      setSaving(null);
+    }
   }
 
   async function handleSave(publish: boolean) {
@@ -242,7 +276,7 @@ export default function BlogAdminEditor(): JSX.Element {
             ? "非公開にしました（下書きに戻しました）"
             : "下書きを保存しました",
       );
-      await refreshDrafts();
+      await refreshPosts();
     } catch (err) {
       console.error(err);
       alert("保存に失敗しました");
@@ -257,20 +291,38 @@ export default function BlogAdminEditor(): JSX.Element {
         <select
           className={styles.draftSelect}
           value=""
-          onChange={(e) => openDraft(e.target.value)}
-          disabled={drafts.length === 0}
+          onChange={(e) => openPost(e.target.value)}
+          disabled={posts.length === 0}
         >
           <option value="">
-            {drafts.length === 0
-              ? "下書きなし"
-              : `下書きを開く (${drafts.length})`}
+            {posts.length === 0 ? "記事なし" : `記事を開く (${posts.length})`}
           </option>
-          {drafts.map((d) => (
-            <option key={d.id} value={d.id}>
-              {d.title || "（無題）"} —{" "}
-              {new Date(d.date).toLocaleDateString("ja-JP")}
-            </option>
-          ))}
+          {drafts.length > 0 && (
+            <optgroup label="下書き">
+              {drafts.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.id === blogId ? "▶ " : ""}
+                  {p.title || "（無題）"}
+                  {p.date
+                    ? ` — ${new Date(p.date).toLocaleDateString("ja-JP")}`
+                    : ""}
+                </option>
+              ))}
+            </optgroup>
+          )}
+          {publishedPosts.length > 0 && (
+            <optgroup label="公開中">
+              {publishedPosts.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.id === blogId ? "▶ " : ""}
+                  {p.title || "（無題）"}
+                  {p.date
+                    ? ` — ${new Date(p.date).toLocaleDateString("ja-JP")}`
+                    : ""}
+                </option>
+              ))}
+            </optgroup>
+          )}
         </select>
         <button className={styles.uploadButton} onClick={startNew}>
           新規作成
@@ -344,6 +396,16 @@ export default function BlogAdminEditor(): JSX.Element {
               ? "更新する"
               : "公開する"}
         </button>
+        {blogId && (
+          <button
+            className={styles.deleteButton}
+            onClick={handleDelete}
+            disabled={saving !== null}
+            title="この記事を削除します"
+          >
+            {saving === "delete" ? "削除中..." : "削除"}
+          </button>
+        )}
         {message && <span className={styles.savedMsg}>{message}</span>}
       </div>
 

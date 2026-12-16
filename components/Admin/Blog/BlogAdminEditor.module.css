@@ -303,3 +303,25 @@
 .mdStrong {
   font-weight: 600;
 }
+
+.deleteButton {
+  padding: 6px 12px;
+  background: #fff;
+  color: #c33;
+  border: 1px solid #e4b4b4;
+  border-radius: 4px;
+  font-size: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.deleteButton:not(:disabled):hover {
+  background: #fdecec;
+  border-color: #c33;
+}
+
+.deleteButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
