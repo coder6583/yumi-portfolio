@@ -1,7 +1,7 @@
 .parent {
   max-width: 800px;
-  margin: 50px auto;
-  padding: 0 24px;
+  margin: 0 auto;
+  padding: 90px 24px 64px; /* 50px fixed header + space */
 }
 
 .thumbnail {

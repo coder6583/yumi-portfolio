@@ -12,8 +12,10 @@ export default function HomePage(): JSX.Element {
     <ChakraProvider>
       <div className={styles.parent}>
         <Hero />
-        <Art />
-        <Sax />
+        <div className={styles.pair}>
+          <Art />
+          <Sax />
+        </div>
         <Course />
         <Blog />
         {/* News section hidden for now — re-add <News /> (from ./News/News) to show it again */}

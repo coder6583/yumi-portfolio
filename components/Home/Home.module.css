@@ -1,3 +1,16 @@
 .parent {
   margin-top: 80px;
 }
+
+/* Botanical art and sax carousels: stacked on phones, side by side on
+   wide screens */
+@media (min-width: 900px) {
+  .pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+}

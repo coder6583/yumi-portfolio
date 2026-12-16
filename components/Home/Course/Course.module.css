@@ -4,3 +4,28 @@
   align-items: center;
   margin-bottom: 64px;
 }
+
+.cards {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+@media (min-width: 900px) {
+  .cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    max-width: 960px;
+    padding: 0 24px;
+  }
+
+  /* each CourseCard */
+  .cards > div {
+    width: 100%;
+    margin-bottom: 0;
+    padding: 24px;
+    justify-content: space-between;
+  }
+}

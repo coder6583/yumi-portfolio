@@ -11,6 +11,7 @@
   justify-content: right;
   align-items: center;
   width: 90%;
+  max-width: 520px;
 }
 
 .words {

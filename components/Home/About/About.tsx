@@ -21,22 +21,24 @@ export default function About(): JSX.Element {
   return (
     <div className={styles.parent}>
       <SectionHeader header="ABOUT" subheader="自己紹介" />
-      <div className={styles.photo}>
+      <div className={styles.body}>
+        <div className={styles.photo}>
+          {about && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={about.photo}
+              alt={about.name}
+              className={styles.photoImage}
+            />
+          )}
+        </div>
         {about && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={about.photo}
-            alt={about.name}
-            className={styles.photoImage}
-          />
+          <div className={styles.text}>
+            <div className={styles.name}>{about.name}</div>
+            <div className={styles.description}>{about.bio}</div>
+          </div>
         )}
       </div>
-      {about && (
-        <>
-          <div className={styles.name}>{about.name}</div>
-          <div className={styles.description}>{about.bio}</div>
-        </>
-      )}
       <div className={styles.instagram}>
         <div className={styles.words}>BOTANICAL ART:</div>
         <Link href="https://www.instagram.com/yumi.botanical/?hl=en">

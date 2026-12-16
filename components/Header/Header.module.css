@@ -91,3 +91,55 @@
 .animation {
   transition: 0.3s;
 }
+
+/* ── wide screens: links in the header instead of the drawer menu ── */
+.desktopNav {
+  display: none;
+}
+
+.navLink {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  font-size: 15px;
+  letter-spacing: 1px;
+  color: #444;
+  transition: color 0.15s;
+}
+
+.navLink:hover {
+  color: var(--darker-theme-color);
+}
+
+.navLinkActive {
+  color: var(--darker-theme-color);
+  font-weight: 400;
+}
+
+.navLinkActive::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 10px;
+  height: 2px;
+  border-radius: 1px;
+  background-color: var(--theme-color);
+}
+
+@media (min-width: 900px) {
+  .parent {
+    padding: 0 24px;
+  }
+
+  .desktopNav {
+    display: flex;
+    height: 50px;
+  }
+
+  .mobileMenu,
+  .extraHeader {
+    display: none;
+  }
+}

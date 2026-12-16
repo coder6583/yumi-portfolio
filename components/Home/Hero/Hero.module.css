@@ -29,3 +29,42 @@
   margin-bottom: 32px;
   font-weight: 400;
 }
+
+@media (min-width: 900px) {
+  .parent {
+    display: grid;
+    grid-template-columns: minmax(0, 420px) auto;
+    grid-template-rows: 1fr auto auto auto 1fr;
+    column-gap: 72px;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 24px 96px;
+  }
+
+  .heroImage {
+    grid-column: 1;
+    grid-row: 1 / 6;
+    width: 100%;
+  }
+
+  .englishName {
+    grid-column: 2;
+    grid-row: 2;
+    margin-top: 0;
+    font-size: 52px;
+    letter-spacing: 4px;
+  }
+
+  .japaneseSubtitle {
+    grid-column: 2;
+    grid-row: 3;
+    font-size: 18px;
+  }
+
+  /* the contact button */
+  .parent > a {
+    grid-column: 2;
+    grid-row: 4;
+    justify-self: start;
+  }
+}
