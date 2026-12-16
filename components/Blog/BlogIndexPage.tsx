@@ -1,37 +1,42 @@
 import { useEffect, useState } from "react";
 import styles from "./BlogIndexPage.module.css";
-import { BlogData, getBlogs } from "@/functions/firestore/getBlogs";
 import SectionHeader from "@/components/Common/SectionHeader";
 import BlogCard from "./BlogCard";
+import {
+  BlogListItem,
+  getBlogListItems,
+} from "@/functions/blog/getBlogListItems";
+import { NOTE_PROFILE_URL } from "@/functions/note/noteFeed";
 
 export default function BlogIndexPage(): JSX.Element {
-  const [blogs, setBlogs] = useState<BlogData[] | undefined>(undefined);
+  const [items, setItems] = useState<BlogListItem[] | undefined>(undefined);
 
   useEffect(() => {
-    getBlogs().then((data) => {
-      // Newest first; posts without a date go to the end
-      setBlogs([...data].sort((a, b) => (b.date || 0) - (a.date || 0)));
-    });
+    getBlogListItems().then(setItems);
   }, []);
 
   return (
     <div className={styles.parent}>
       <SectionHeader header="BLOG" subheader="ブログ" />
       <div className={styles.list}>
-        {blogs?.length === 0 && (
+        {items === undefined && (
+          <div className={styles.empty}>読み込み中...</div>
+        )}
+        {items?.length === 0 && (
           <div className={styles.empty}>まだ記事がありません。</div>
         )}
-        {(blogs ?? []).map((blog) => (
-          <BlogCard
-            key={blog.id}
-            title={blog.title}
-            date={blog.date}
-            description={blog.content}
-            link={`/blog/${blog.id}`}
-            thumbnail={blog.thumbnail}
-          />
+        {(items ?? []).map((item) => (
+          <BlogCard key={item.key} item={item} />
         ))}
       </div>
+      <a
+        href={NOTE_PROFILE_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={styles.noteLink}
+      >
+        noteで全ての記事を見る ↗
+      </a>
     </div>
   );
 }

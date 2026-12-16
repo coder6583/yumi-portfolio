@@ -1,43 +1,65 @@
 import Link from "next/link";
-import { ChevronRightIcon } from "@chakra-ui/icons";
+import { ChevronRightIcon, ExternalLinkIcon } from "@chakra-ui/icons";
 import moment from "moment";
 import styles from "./BlogCard.module.css";
-import { markdownToPlainText } from "@/functions/markdownToPlainText";
+import type { BlogListItem } from "@/functions/blog/getBlogListItems";
 
 export default function BlogCard({
-  title,
-  description,
-  date,
-  link,
-  thumbnail,
+  item,
 }: {
-  title: string;
-  description: string;
-  date?: number;
-  link: string;
-  thumbnail?: string;
+  item: BlogListItem;
 }): JSX.Element {
-  return (
-    <Link href={link} className={styles.parent}>
-      {thumbnail ? (
+  const isNote = item.source === "note";
+
+  const body = (
+    <>
+      {item.thumbnail ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={thumbnail} alt="" className={styles.thumbnail} />
+        <img src={item.thumbnail} alt="" className={styles.thumbnail} />
       ) : (
         <div className={`${styles.thumbnail} ${styles.placeholder}`} />
       )}
       <div className={styles.body}>
-        {date ? (
-          <div className={styles.date}>{moment(date).format("YYYY.MM.DD")}</div>
-        ) : null}
-        <div className={styles.title}>{title}</div>
-        <div className={styles.description}>
-          {markdownToPlainText(description)}
+        <div className={styles.meta}>
+          {item.date ? (
+            <span className={styles.date}>
+              {moment(item.date).format("YYYY.MM.DD")}
+            </span>
+          ) : null}
+          {isNote && <span className={styles.noteBadge}>note</span>}
         </div>
+        <div className={styles.title}>{item.title}</div>
+        <div className={styles.description}>{item.excerpt}</div>
         <div className={styles.readMore}>
-          ブログを読む
-          <ChevronRightIcon fontSize={20} />
+          {isNote ? (
+            <>
+              noteで読む
+              <ExternalLinkIcon marginLeft={1} fontSize={13} />
+            </>
+          ) : (
+            <>
+              ブログを読む
+              <ChevronRightIcon fontSize={20} />
+            </>
+          )}
         </div>
       </div>
+    </>
+  );
+
+  // note articles open in a new tab; posts from this site open here
+  return isNote ? (
+    <a
+      href={item.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={styles.parent}
+    >
+      {body}
+    </a>
+  ) : (
+    <Link href={item.href} className={styles.parent}>
+      {body}
     </Link>
   );
 }

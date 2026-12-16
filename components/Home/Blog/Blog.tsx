@@ -4,39 +4,29 @@ import SectionHeader from "../../Common/SectionHeader";
 import styles from "./Blog.module.css";
 import BlogCard from "@/components/Blog/BlogCard";
 import { ChevronRightIcon } from "@chakra-ui/icons";
-import { BlogData, getBlogs } from "@/functions/firestore/getBlogs";
+import {
+  BlogListItem,
+  getBlogListItems,
+} from "@/functions/blog/getBlogListItems";
 
 const LATEST_COUNT = 3;
 
 export default function Blog(): JSX.Element | null {
-  const [blogs, setBlogs] = useState<BlogData[] | undefined>(undefined);
+  const [items, setItems] = useState<BlogListItem[] | undefined>(undefined);
 
   useEffect(() => {
-    getBlogs().then((data) => {
-      setBlogs(
-        [...data]
-          .sort((a, b) => (b.date || 0) - (a.date || 0))
-          .slice(0, LATEST_COUNT)
-      );
-    });
+    getBlogListItems().then((all) => setItems(all.slice(0, LATEST_COUNT)));
   }, []);
 
   // Hide the whole section when there are no posts yet
-  if (blogs?.length === 0) return null;
+  if (items?.length === 0) return null;
 
   return (
     <div className={styles.parent}>
       <SectionHeader header="BLOG" subheader="ブログ" />
       <div className={styles.list}>
-        {(blogs ?? []).map((blog) => (
-          <BlogCard
-            key={blog.id}
-            title={blog.title}
-            date={blog.date}
-            description={blog.content}
-            link={`/blog/${blog.id}`}
-            thumbnail={blog.thumbnail}
-          />
+        {(items ?? []).map((item) => (
+          <BlogCard key={item.key} item={item} />
         ))}
       </div>
       <Link href="/blog" className={styles.link}>
