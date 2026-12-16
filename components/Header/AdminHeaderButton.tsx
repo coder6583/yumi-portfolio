@@ -12,7 +12,7 @@ export default function AdminHeaderButton({
 }) {
   return id != selectedMenu ? (
     <div className={styles.headerButton}>
-      <Link href="/admin/gallery">{name}</Link>
+      <Link href={`/admin/${id}`}>{name}</Link>
     </div>
   ) : (
     <div className={styles.selectedButton}>{name}</div>

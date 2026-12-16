@@ -30,17 +30,81 @@
   border-color: var(--theme-color);
 }
 
-.thumbnailInput {
-  flex: 1;
-  padding: 6px 10px;
+.draftSelect {
+  padding: 6px 8px;
   border: 1px solid #ccc;
   border-radius: 4px;
   font-size: 14px;
-  outline: none;
+  background: #fff;
+  max-width: 200px;
+  flex-shrink: 0;
 }
 
-.thumbnailInput:focus {
+.status {
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 12px;
+  background: #eee;
+  color: #666;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.statusPublished {
+  background: var(--transparent-theme-color);
+  color: #234;
+}
+
+.uploadButton {
+  padding: 6px 12px;
+  background: #fff;
+  color: #333;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.uploadButton:not(:disabled):hover {
   border-color: var(--theme-color);
+}
+
+.uploadButton:disabled {
+  color: #999;
+  cursor: not-allowed;
+}
+
+.thumbnailChip {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+}
+
+.thumbnailChipImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 4px;
+  border: 1px solid #ccc;
+}
+
+.thumbnailRemove {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: none;
+  background: #555;
+  color: #fff;
+  font-size: 11px;
+  line-height: 16px;
+  cursor: pointer;
+  padding: 0;
 }
 
 .saveButton {
@@ -98,14 +162,56 @@
   flex-shrink: 0;
 }
 
+.formatBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px;
+  background: #fafafa;
+  border-bottom: 1px solid #ccc8;
+  flex-shrink: 0;
+}
+
+.formatButton {
+  padding: 4px 10px;
+  background: #fff;
+  color: #333;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.formatButton:not(:disabled):hover {
+  border-color: var(--theme-color);
+  background: #f3fbfa;
+}
+
+.formatButton:disabled {
+  color: #999;
+  cursor: not-allowed;
+}
+
+.formatButton.bold {
+  font-weight: 700;
+}
+
+.formatDivider {
+  width: 1px;
+  height: 18px;
+  background: #ddd;
+  margin: 0 4px;
+}
+
 .textarea {
   flex: 1;
   resize: none;
   border: none;
   outline: none;
   padding: 16px;
-  font-family: "Courier New", monospace;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.7;
   overflow-y: auto;
 }

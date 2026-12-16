@@ -39,7 +39,6 @@ export default function HeaderMenu({
             <HeaderMenuButton label="Home" id="home" onClose={onClose} />
             <HeaderMenuButton label="Gallery" id="gallery" onClose={onClose} />
             <HeaderMenuButton label="Sax" id="sax" onClose={onClose} />
-            <HeaderMenuButton label="Course" id="course" onClose={onClose} />
             <HeaderMenuButton label="Blog" id="blog" onClose={onClose} />
             <HeaderMenuButton label="News" id="news" onClose={onClose} />
             <HeaderMenuButton label="Contact" id="contact" onClose={onClose} />

@@ -9,7 +9,7 @@ export const config = {
 
 export default async function handler(
   req: NextApiRequest,
-  res: NextApiResponse
+  res: NextApiResponse,
 ) {
   if (req.method !== "POST") {
     return res.status(405).end("Method Not Allowed");
@@ -29,7 +29,11 @@ export default async function handler(
 
     // Choose a filename (you can customize this)
     const extension = contentType.split("/")[1] || "bin";
-    const filename = `gallery/${Date.now()}.${extension}`;
+    const folder =
+      req.query.folder === "blog" || req.query.folder === "site"
+        ? req.query.folder
+        : "gallery";
+    const filename = `${folder}/${Date.now()}.${extension}`;
 
     const blob = await put(filename, buffer, {
       contentType,

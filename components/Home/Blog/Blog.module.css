@@ -5,6 +5,15 @@
   margin-bottom: 64px;
 }
 
+.list {
+  width: 90%;
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
 .link {
   display: flex;
   justify-content: right;

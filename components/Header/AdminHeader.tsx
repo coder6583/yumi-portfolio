@@ -1,3 +1,4 @@
+import Link from "next/link";
 import styles from "./AdminHeader.module.css";
 import AdminHeaderButton from "./AdminHeaderButton";
 
@@ -9,7 +10,9 @@ export default function AdminHeader({
   return (
     <>
       <div className={styles.parent}>
-        <div className={styles.logo}>Yumi Narita</div>
+        <Link href="/admin" className={styles.logo}>
+          Yumi Narita
+        </Link>
         <div className={styles.subLogo}>管理者ページ</div>
         {selectedMenu != "login" && (
           <>
@@ -31,6 +34,11 @@ export default function AdminHeader({
             <AdminHeaderButton
               id="news"
               name="ニュース"
+              selectedMenu={selectedMenu}
+            />
+            <AdminHeaderButton
+              id="site"
+              name="サイト設定"
               selectedMenu={selectedMenu}
             />
           </>

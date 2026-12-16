@@ -10,10 +10,9 @@ export default function BlogAdmin() {
   return (
     <>
       <Head>
-        <title>Yumi Narita Portfolio</title>
+        <title>ブログ管理 | Yumi Narita</title>
         <meta name="description" content="成田由美ポートフォリオサイト" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <link rel="icon" href="/favicon.ico" />
       </Head>
       <header>
         <AdminHeader selectedMenu="blog" />

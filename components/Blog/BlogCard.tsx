@@ -1,7 +1,8 @@
-import { Divider, Image } from "@chakra-ui/react";
-import styles from "./BlogCard.module.css";
+import Link from "next/link";
 import { ChevronRightIcon } from "@chakra-ui/icons";
-import { Moment } from "moment";
+import moment from "moment";
+import styles from "./BlogCard.module.css";
+import { markdownToPlainText } from "@/functions/markdownToPlainText";
 
 export default function BlogCard({
   title,
@@ -12,32 +13,31 @@ export default function BlogCard({
 }: {
   title: string;
   description: string;
-  date: Moment;
+  date?: number;
   link: string;
-  thumbnail: string;
+  thumbnail?: string;
 }): JSX.Element {
-  const displayedDescription = description.substring(0, 80);
   return (
-    <div className={styles.parent}>
-      <div className={styles.left}>
-        <div className={styles.thumbnail}>
-          <Image alt={thumbnail} src={thumbnail} borderRadius={"4px"} />
-        </div>
-        <div className={styles.date}>{date.format("YYYY.MM.DD")}</div>
-      </div>
-      <div className={styles.blogInfo}>
+    <Link href={link} className={styles.parent}>
+      {thumbnail ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={thumbnail} alt="" className={styles.thumbnail} />
+      ) : (
+        <div className={`${styles.thumbnail} ${styles.placeholder}`} />
+      )}
+      <div className={styles.body}>
+        {date ? (
+          <div className={styles.date}>{moment(date).format("YYYY.MM.DD")}</div>
+        ) : null}
         <div className={styles.title}>{title}</div>
-        <Divider />
-        <div className={styles.description}>{displayedDescription}...</div>
-        <div className={styles.button}>
-          <a href={link} className={styles.link}>
-            <div className={styles.words}>ブログを読む</div>
-            <div className={styles.icon}>
-              <ChevronRightIcon fontSize={24} marginBottom={1} />
-            </div>
-          </a>
+        <div className={styles.description}>
+          {markdownToPlainText(description)}
+        </div>
+        <div className={styles.readMore}>
+          ブログを読む
+          <ChevronRightIcon fontSize={20} />
         </div>
       </div>
-    </div>
+    </Link>
   );
 }

@@ -5,7 +5,6 @@ import Blog from "./Blog/Blog";
 import Course from "./Course/Course";
 import Hero from "./Hero/Hero";
 import styles from "./Home.module.css";
-import News from "./News/News";
 import Sax from "./Sax/Sax";
 
 export default function HomePage(): JSX.Element {
@@ -17,7 +16,7 @@ export default function HomePage(): JSX.Element {
         <Sax />
         <Course />
         <Blog />
-        <News />
+        {/* News section hidden for now — re-add <News /> (from ./News/News) to show it again */}
         <About />
       </div>
     </ChakraProvider>

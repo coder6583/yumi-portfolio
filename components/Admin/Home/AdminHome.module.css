@@ -1,0 +1,58 @@
+.parent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 98px 16px 64px; /* 50px fixed header + 48px */
+}
+
+.heading {
+  font-size: 28px;
+  letter-spacing: 2px;
+  margin-bottom: 4px;
+}
+
+.lead {
+  color: #666;
+  margin-bottom: 32px;
+}
+
+.grid {
+  width: 100%;
+  max-width: 720px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 20px;
+  border: 1px solid #ccc8;
+  border-radius: 6px;
+  background: var(--white);
+  transition: box-shadow 0.2s, border-color 0.2s;
+}
+
+.card:hover {
+  border-color: var(--theme-color);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+}
+
+.cardTitle {
+  font-size: 18px;
+  font-weight: 400;
+}
+
+.cardDescription {
+  font-size: 14px;
+  color: #666;
+  line-height: 1.6;
+}
+
+.siteLink {
+  margin-top: 32px;
+  color: var(--darker-theme-color);
+  text-decoration: underline;
+}

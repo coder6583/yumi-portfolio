@@ -1,25 +1,24 @@
 import Head from "next/head";
 import { Inter } from "next/font/google";
-import Header from "@/components/Header/Header";
-import HomePage from "@/components/Home/Home";
 import Footer from "@/components/Footer/Footer";
+import AdminHeader from "@/components/Header/AdminHeader";
+import SiteSettingsEditor from "@/components/Admin/Site/SiteSettingsEditor";
 
 const inter = Inter({ subsets: ["latin"] });
 
-export default function Course() {
+export default function SiteAdmin() {
   return (
     <>
       <Head>
-        <title>Yumi Narita Portfolio</title>
+        <title>サイト設定 | Yumi Narita</title>
         <meta name="description" content="成田由美ポートフォリオサイト" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <link rel="icon" href="/favicon.ico" />
       </Head>
       <header>
-        <Header />
+        <AdminHeader selectedMenu="site" />
       </header>
       <main className={`${inter.className}`}>
-        <HomePage />
+        <SiteSettingsEditor />
       </main>
       <footer>
         <Footer />

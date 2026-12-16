@@ -1,0 +1,148 @@
+.parent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 98px 16px 64px; /* 50px fixed header + 48px */
+}
+
+.heading {
+  font-size: 28px;
+  letter-spacing: 2px;
+  margin-bottom: 32px;
+}
+
+.section {
+  width: 100%;
+  max-width: 720px;
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  padding: 24px;
+  border: 1px solid #ccc8;
+  border-radius: 6px;
+  background: var(--white);
+  margin-bottom: 16px;
+}
+
+.sectionText {
+  flex: 1;
+}
+
+.sectionTitle {
+  font-size: 18px;
+  font-weight: 400;
+  margin-bottom: 6px;
+}
+
+.description {
+  font-size: 14px;
+  color: #666;
+  line-height: 1.6;
+}
+
+.note {
+  font-size: 12px;
+  color: #999;
+  margin-top: 6px;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.primaryButton,
+.secondaryButton {
+  padding: 6px 14px;
+  border-radius: 4px;
+  font-size: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.primaryButton {
+  background: var(--theme-color);
+  color: #fff;
+  border: none;
+}
+
+.primaryButton:not(:disabled):hover {
+  background: var(--darker-theme-color);
+}
+
+.secondaryButton {
+  background: #fff;
+  color: #333;
+  border: 1px solid #ccc;
+}
+
+.secondaryButton:not(:disabled):hover {
+  border-color: var(--theme-color);
+}
+
+.primaryButton:disabled,
+.secondaryButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.message {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--darker-theme-color);
+}
+
+.preview {
+  flex-shrink: 0;
+  width: 180px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.heroPreview {
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.fakeTab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 180px;
+  padding: 8px 12px;
+  background: #f1f3f4;
+  border-radius: 8px 8px 0 0;
+  font-size: 12px;
+  color: #333;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.faviconPreview {
+  width: 16px;
+  height: 16px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.previewLabel {
+  font-size: 12px;
+  color: #999;
+}
+
+@media (max-width: 560px) {
+  .section {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .preview {
+    width: 100%;
+  }
+}

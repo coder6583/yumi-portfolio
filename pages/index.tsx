@@ -10,10 +10,9 @@ export default function Home() {
   return (
     <>
       <Head>
-        <title>Yumi Narita Portfolio</title>
+        <title>Yumi Narita | 植物画・サックス</title>
         <meta name="description" content="成田由美ポートフォリオサイト" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <link rel="icon" href="/favicon.ico" />
       </Head>
       <header>
         <Header />

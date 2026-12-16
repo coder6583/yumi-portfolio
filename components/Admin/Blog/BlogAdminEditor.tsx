@@ -1,69 +1,437 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import styles from "./BlogAdminEditor.module.css";
 import { saveBlog } from "@/functions/firestore/saveBlog";
+import { BlogData, getBlogs } from "@/functions/firestore/getBlogs";
+import { uploadImage } from "@/functions/uploadImage";
 import { Image } from "@chakra-ui/react";
 
 export default function BlogAdminEditor(): JSX.Element {
   const [title, setTitle] = useState("");
   const [thumbnail, setThumbnail] = useState("");
   const [content, setContent] = useState("");
-  const [saving, setSaving] = useState(false);
-  const [savedId, setSavedId] = useState<string | null>(null);
 
-  async function handleSave() {
-    if (!title.trim() || !content.trim()) return;
-    setSaving(true);
-    setSavedId(null);
+  // The post being edited: null until it has been saved once.
+  const [blogId, setBlogId] = useState<string | null>(null);
+  const [published, setPublished] = useState(false);
+  const [date, setDate] = useState<number | null>(null);
+
+  const [drafts, setDrafts] = useState<BlogData[]>([]);
+  const [saving, setSaving] = useState<"draft" | "publish" | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
+  const [uploadingThumbnail, setUploadingThumbnail] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
+
+  const thumbnailInputRef = useRef<HTMLInputElement>(null);
+  const imageInputRef = useRef<HTMLInputElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  // ── formatting helpers ──────────────────────────────────────────
+
+  // Replace content and put the cursor/selection back in the textarea.
+  function applyEdit(next: string, selStart: number, selEnd: number) {
+    setContent(next);
+    requestAnimationFrame(() => {
+      const textarea = textareaRef.current;
+      if (!textarea) return;
+      textarea.focus();
+      textarea.setSelectionRange(selStart, selEnd);
+    });
+  }
+
+  function getSelection() {
+    const textarea = textareaRef.current;
+    return {
+      start: textarea?.selectionStart ?? content.length,
+      end: textarea?.selectionEnd ?? content.length,
+    };
+  }
+
+  // Wrap the selected text, e.g. **bold**. With nothing selected,
+  // inserts a placeholder and selects it so it can be typed over.
+  function wrapSelection(marker: string, placeholder: string) {
+    const { start, end } = getSelection();
+    const selected = content.slice(start, end) || placeholder;
+    const next =
+      content.slice(0, start) + marker + selected + marker + content.slice(end);
+    const innerStart = start + marker.length;
+    applyEdit(next, innerStart, innerStart + selected.length);
+  }
+
+  const BLOCK_PREFIX = /^(#{1,6} |> |- |\d+\. )/;
+
+  // Add a prefix (heading, list, quote) to every selected line.
+  // Clicking again on lines that already have it removes it.
+  function prefixLines(kind: "h2" | "h3" | "ul" | "ol" | "quote") {
+    const { start, end } = getSelection();
+    const lineStart = content.lastIndexOf("\n", start - 1) + 1;
+    let lineEnd = content.indexOf("\n", end);
+    if (lineEnd === -1) lineEnd = content.length;
+
+    const lines = content.slice(lineStart, lineEnd).split("\n");
+    const prefixFor = (i: number) =>
+      ({ h2: "## ", h3: "### ", ul: "- ", ol: `${i + 1}. `, quote: "> " })[
+        kind
+      ];
+    const hasPrefix = (line: string) =>
+      kind === "ol" ? /^\d+\. /.test(line) : line.startsWith(prefixFor(0));
+
+    const nonEmpty = lines.filter((l) => l.trim() !== "");
+    const removing = nonEmpty.length > 0 && nonEmpty.every(hasPrefix);
+
+    const newLines = lines.map((line, i) => {
+      const stripped = line.replace(BLOCK_PREFIX, "");
+      if (removing) return stripped;
+      if (line.trim() === "" && lines.length > 1) return line;
+      return prefixFor(i) + stripped;
+    });
+
+    const replaced = newLines.join("\n");
+    const next =
+      content.slice(0, lineStart) + replaced + content.slice(lineEnd);
+    applyEdit(next, lineStart + replaced.length, lineStart + replaced.length);
+  }
+
+  function insertLink() {
+    const { start, end } = getSelection();
+    const url = window.prompt("リンク先のURLを入力してください", "https://");
+    if (!url || url === "https://") return;
+    const text = content.slice(start, end) || "リンク";
+    const snippet = `[${text}](${url})`;
+    const next = content.slice(0, start) + snippet + content.slice(end);
+    // Select the link text so it can be typed over
+    applyEdit(next, start + 1, start + 1 + text.length);
+  }
+
+  function insertDivider() {
+    const { start, end } = getSelection();
+    const snippet = "\n\n---\n\n";
+    const next = content.slice(0, start) + snippet + content.slice(end);
+    const pos = start + snippet.length;
+    applyEdit(next, pos, pos);
+  }
+
+  function handleKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>) {
+    if (!(e.ctrlKey || e.metaKey)) return;
+    if (e.key === "b") {
+      e.preventDefault();
+      wrapSelection("**", "太字");
+    }
+  }
+
+  async function handleThumbnailSelect(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setUploadingThumbnail(true);
     try {
-      const id = await saveBlog({
-        title,
-        thumbnail,
-        content,
-        date: Date.now(),
-      });
-      setSavedId(id);
+      setThumbnail(await uploadImage(file, "blog"));
+    } catch (err) {
+      console.error(err);
+      alert("サムネイルのアップロードに失敗しました");
     } finally {
-      setSaving(false);
+      setUploadingThumbnail(false);
+    }
+  }
+
+  async function handleImageSelect(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    // Remember the cursor position before the upload starts
+    const textarea = textareaRef.current;
+    const start = textarea?.selectionStart ?? content.length;
+    const end = textarea?.selectionEnd ?? content.length;
+
+    setUploadingImage(true);
+    try {
+      const url = await uploadImage(file, "blog");
+      const snippet = `\n![](${url})\n`;
+      setContent((prev) => prev.slice(0, start) + snippet + prev.slice(end));
+      requestAnimationFrame(() => {
+        if (!textarea) return;
+        textarea.focus();
+        const pos = start + snippet.length;
+        textarea.setSelectionRange(pos, pos);
+      });
+    } catch (err) {
+      console.error(err);
+      alert("画像のアップロードに失敗しました");
+    } finally {
+      setUploadingImage(false);
+    }
+  }
+
+  // ── drafts / saving ─────────────────────────────────────────────
+
+  async function refreshDrafts() {
+    const blogs = await getBlogs({ includeDrafts: true });
+    setDrafts(
+      blogs
+        .filter((b) => b.published === false)
+        .sort((a, b) => b.date - a.date),
+    );
+  }
+
+  useEffect(() => {
+    refreshDrafts();
+  }, []);
+
+  const hasUnsavedText = () =>
+    title.trim() !== "" || content.trim() !== "" || thumbnail !== "";
+
+  function openDraft(id: string) {
+    const draft = drafts.find((d) => d.id === id);
+    if (!draft) return;
+    if (
+      hasUnsavedText() &&
+      !window.confirm("今の内容は保存されていない場合消えます。開きますか？")
+    )
+      return;
+    setTitle(draft.title);
+    setThumbnail(draft.thumbnail);
+    setContent(draft.content);
+    setBlogId(draft.id);
+    setPublished(false);
+    setDate(draft.date);
+    setMessage(null);
+  }
+
+  function startNew() {
+    if (
+      hasUnsavedText() &&
+      !window.confirm(
+        "今の内容は保存されていない場合消えます。新しく書きますか？",
+      )
+    )
+      return;
+    setTitle("");
+    setThumbnail("");
+    setContent("");
+    setBlogId(null);
+    setPublished(false);
+    setDate(null);
+    setMessage(null);
+  }
+
+  async function handleSave(publish: boolean) {
+    if (publish && (!title.trim() || !content.trim())) return;
+    if (!publish && !hasUnsavedText()) return;
+
+    setSaving(publish ? "publish" : "draft");
+    setMessage(null);
+    try {
+      // A post's date is when it was first published. Drafts just
+      // record when they were last saved.
+      const newDate = publish && published && date ? date : Date.now();
+      const id = await saveBlog(
+        { title, thumbnail, content, date: newDate, published: publish },
+        blogId ?? undefined,
+      );
+      setBlogId(id);
+      setDate(newDate);
+      setPublished(publish);
+      setMessage(
+        publish
+          ? published
+            ? "更新しました"
+            : "公開しました"
+          : published
+            ? "非公開にしました（下書きに戻しました）"
+            : "下書きを保存しました",
+      );
+      await refreshDrafts();
+    } catch (err) {
+      console.error(err);
+      alert("保存に失敗しました");
+    } finally {
+      setSaving(null);
     }
   }
 
   return (
     <div className={styles.parent}>
       <div className={styles.toolbar}>
+        <select
+          className={styles.draftSelect}
+          value=""
+          onChange={(e) => openDraft(e.target.value)}
+          disabled={drafts.length === 0}
+        >
+          <option value="">
+            {drafts.length === 0
+              ? "下書きなし"
+              : `下書きを開く (${drafts.length})`}
+          </option>
+          {drafts.map((d) => (
+            <option key={d.id} value={d.id}>
+              {d.title || "（無題）"} —{" "}
+              {new Date(d.date).toLocaleDateString("ja-JP")}
+            </option>
+          ))}
+        </select>
+        <button className={styles.uploadButton} onClick={startNew}>
+          新規作成
+        </button>
         <input
           className={styles.titleInput}
           placeholder="タイトル"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
         />
+        {thumbnail && (
+          <div className={styles.thumbnailChip}>
+            <img src={thumbnail} alt="" className={styles.thumbnailChipImage} />
+            <button
+              className={styles.thumbnailRemove}
+              onClick={() => setThumbnail("")}
+              title="サムネイルを外す"
+            >
+              ×
+            </button>
+          </div>
+        )}
+        <button
+          className={styles.uploadButton}
+          onClick={() => thumbnailInputRef.current?.click()}
+          disabled={uploadingThumbnail}
+        >
+          {uploadingThumbnail
+            ? "アップロード中..."
+            : thumbnail
+              ? "サムネイルを変更"
+              : "サムネイルを選択"}
+        </button>
         <input
-          className={styles.thumbnailInput}
-          placeholder="サムネイルURL"
-          value={thumbnail}
-          onChange={(e) => setThumbnail(e.target.value)}
+          ref={thumbnailInputRef}
+          type="file"
+          accept="image/*"
+          hidden
+          onChange={handleThumbnailSelect}
         />
+        <span
+          className={`${styles.status} ${published ? styles.statusPublished : ""}`}
+        >
+          {published ? "公開中" : blogId ? "下書き" : "未保存"}
+        </span>
+        <button
+          className={styles.uploadButton}
+          onClick={() => handleSave(false)}
+          disabled={saving !== null || !hasUnsavedText()}
+          title={
+            published
+              ? "サイトから取り下げて下書きに戻します"
+              : "サイトには表示されません"
+          }
+        >
+          {saving === "draft"
+            ? "保存中..."
+            : published
+              ? "非公開にする"
+              : "下書き保存"}
+        </button>
         <button
           className={styles.saveButton}
-          onClick={handleSave}
-          disabled={saving || !title.trim() || !content.trim()}
+          onClick={() => handleSave(true)}
+          disabled={saving !== null || !title.trim() || !content.trim()}
+          title="サイトに公開します"
         >
-          {saving ? "保存中..." : "保存"}
+          {saving === "publish"
+            ? "公開中..."
+            : published
+              ? "更新する"
+              : "公開する"}
         </button>
-        {savedId && (
-          <span className={styles.savedMsg}>保存しました (ID: {savedId})</span>
-        )}
+        {message && <span className={styles.savedMsg}>{message}</span>}
       </div>
 
       <div className={styles.splitPane}>
         <div className={styles.editorPane}>
-          <div className={styles.paneLabel}>Markdown</div>
+          <div className={styles.formatBar}>
+            <button
+              className={styles.formatButton}
+              onClick={() => prefixLines("h2")}
+              title="大きい見出し"
+            >
+              見出し
+            </button>
+            <button
+              className={styles.formatButton}
+              onClick={() => prefixLines("h3")}
+              title="小さい見出し"
+            >
+              小見出し
+            </button>
+            <span className={styles.formatDivider} />
+            <button
+              className={`${styles.formatButton} ${styles.bold}`}
+              onClick={() => wrapSelection("**", "太字")}
+              title="太字 (Ctrl+B)"
+            >
+              太字
+            </button>
+            <button
+              className={styles.formatButton}
+              onClick={insertLink}
+              title="リンク"
+            >
+              リンク
+            </button>
+            <span className={styles.formatDivider} />
+            <button
+              className={styles.formatButton}
+              onClick={() => prefixLines("ul")}
+              title="箇条書き"
+            >
+              ・箇条書き
+            </button>
+            <button
+              className={styles.formatButton}
+              onClick={() => prefixLines("ol")}
+              title="番号付きリスト"
+            >
+              1. 番号リスト
+            </button>
+            <button
+              className={styles.formatButton}
+              onClick={() => prefixLines("quote")}
+              title="引用"
+            >
+              引用
+            </button>
+            <button
+              className={styles.formatButton}
+              onClick={insertDivider}
+              title="区切り線"
+            >
+              区切り線
+            </button>
+            <span className={styles.formatDivider} />
+            <button
+              className={styles.formatButton}
+              onClick={() => imageInputRef.current?.click()}
+              disabled={uploadingImage}
+              title="画像を挿入"
+            >
+              {uploadingImage ? "アップロード中..." : "画像"}
+            </button>
+            <input
+              ref={imageInputRef}
+              type="file"
+              accept="image/*"
+              hidden
+              onChange={handleImageSelect}
+            />
+          </div>
           <textarea
+            ref={textareaRef}
             className={styles.textarea}
             value={content}
             onChange={(e) => setContent(e.target.value)}
-            placeholder="ここにMarkdownを入力..."
+            onKeyDown={handleKeyDown}
+            placeholder="ここに本文を入力...（上のボタンで見出しや太字などを付けられます）"
             spellCheck={false}
           />
         </div>
@@ -81,24 +449,52 @@ export default function BlogAdminEditor(): JSX.Element {
             <ReactMarkdown
               remarkPlugins={[remarkGfm]}
               components={{
-                h1: ({ children }) => <h1 className={styles.mdH1}>{children}</h1>,
-                h2: ({ children }) => <h2 className={styles.mdH2}>{children}</h2>,
-                h3: ({ children }) => <h3 className={styles.mdH3}>{children}</h3>,
+                h1: ({ children }) => (
+                  <h1 className={styles.mdH1}>{children}</h1>
+                ),
+                h2: ({ children }) => (
+                  <h2 className={styles.mdH2}>{children}</h2>
+                ),
+                h3: ({ children }) => (
+                  <h3 className={styles.mdH3}>{children}</h3>
+                ),
                 p: ({ children }) => <p className={styles.mdP}>{children}</p>,
-                ul: ({ children }) => <ul className={styles.mdUl}>{children}</ul>,
-                ol: ({ children }) => <ol className={styles.mdOl}>{children}</ol>,
-                li: ({ children }) => <li className={styles.mdLi}>{children}</li>,
-                blockquote: ({ children }) => <blockquote className={styles.mdBlockquote}>{children}</blockquote>,
+                ul: ({ children }) => (
+                  <ul className={styles.mdUl}>{children}</ul>
+                ),
+                ol: ({ children }) => (
+                  <ol className={styles.mdOl}>{children}</ol>
+                ),
+                li: ({ children }) => (
+                  <li className={styles.mdLi}>{children}</li>
+                ),
+                blockquote: ({ children }) => (
+                  <blockquote className={styles.mdBlockquote}>
+                    {children}
+                  </blockquote>
+                ),
                 code: ({ children, className }) => {
                   const isBlock = className?.startsWith("language-");
-                  return isBlock
-                    ? <pre className={styles.mdPre}><code>{children}</code></pre>
-                    : <code className={styles.mdCode}>{children}</code>;
+                  return isBlock ? (
+                    <pre className={styles.mdPre}>
+                      <code>{children}</code>
+                    </pre>
+                  ) : (
+                    <code className={styles.mdCode}>{children}</code>
+                  );
                 },
-                a: ({ children, href }) => <a className={styles.mdA} href={href}>{children}</a>,
-                img: ({ src, alt }) => <img className={styles.mdImg} src={src} alt={alt} />,
+                a: ({ children, href }) => (
+                  <a className={styles.mdA} href={href}>
+                    {children}
+                  </a>
+                ),
+                img: ({ src, alt }) => (
+                  <img className={styles.mdImg} src={src} alt={alt} />
+                ),
                 hr: () => <hr className={styles.mdHr} />,
-                strong: ({ children }) => <strong className={styles.mdStrong}>{children}</strong>,
+                strong: ({ children }) => (
+                  <strong className={styles.mdStrong}>{children}</strong>
+                ),
               }}
             >
               {content}

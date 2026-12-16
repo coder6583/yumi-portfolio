@@ -10,6 +10,14 @@
   width: 80%;
 }
 
+/* Any uploaded photo is cropped to a circle from its centre */
+.image {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
 .englishName {
   margin-top: 16px;
   font-size: 36px;
